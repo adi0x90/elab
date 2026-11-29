@@ -396,39 +396,33 @@ pub fn ensure_running(spec: &OpenOcdSpec) -> Result<OpenOcdHandle> {
             }
         }
         None => {
-            // Local: spawn openocd, wait for the listening banner.
+            // Local: spawn openocd and wait for its gdb + telnet ports.
+            // Port polling, not the stdout banner: openocd writes its log to
+            // stderr, which is nulled here, so a stdout scrape would block
+            // forever on a healthy server.
             let mut child = Command::new("openocd")
                 .args(&cfg_args)
                 .stdin(Stdio::null())
-                .stdout(Stdio::piped())
+                .stdout(Stdio::null())
                 .stderr(Stdio::null())
                 .spawn()
                 .map_err(|e| ElabError::msg(format!("openocd spawn: {e}")))?;
-            let mut stdout = child.stdout.take();
-            let deadline = Instant::now() + Duration::from_secs(20);
-            let mut started = false;
-            if let Some(out) = stdout.as_mut() {
-                let mut buf = [0u8; 512];
-                let mut acc = String::new();
-                while Instant::now() < deadline {
-                    use std::io::Read;
-                    let n = out.read(&mut buf).unwrap_or(0);
-                    if n == 0 {
-                        break;
-                    }
-                    acc.push_str(&String::from_utf8_lossy(&buf[..n]));
-                    if acc.contains("Listening on port") {
-                        started = true;
-                        break;
-                    }
-                }
-            }
-            if !started {
+            if let Err(e) = wait_ports(spec.gdb_port, spec.telnet_port) {
                 let _ = child.kill();
                 let _ = child.wait();
-                return Err(ElabError::msg(
-                    "openocd did not report listening within 20s; check its config (device present? USB busy?)",
-                ));
+                return Err(ElabError::msg(format!(
+                    "{e}; check the openocd config (device present? USB busy? \
+                     config errors go to openocd's stderr)"
+                )));
+            }
+            if !telnet_is_openocd("127.0.0.1", spec.telnet_port) {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(ElabError::msg(format!(
+                    "port {} is listening but does not speak OpenOCD; \
+                     another process may be bound there",
+                    spec.gdb_port
+                )));
             }
             OpenOcdHandle {
                 local_child: Some(child),
