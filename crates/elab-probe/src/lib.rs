@@ -61,11 +61,6 @@ impl Machine for ProbeMachine {
                 "probe backend does not support conditional stops yet",
             ));
         }
-        if self.pc()? == addr {
-            let mut c = self.core()?;
-            c.step()
-                .map_err(|e| ElabError::Machine(format!("probe step: {e}")))?;
-        }
         {
             let timeout = self.timeout;
             let mut c = self.core()?;
