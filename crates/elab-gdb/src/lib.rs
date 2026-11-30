@@ -188,7 +188,13 @@ impl Gdb {
     pub fn stop_at(&mut self, addr: u64, cond: Option<&str>) -> Result<u64> {
         // Halt first: OpenOCD may need the core stopped to access flash when
         // it inserts the breakpoint, especially right after a serial reset.
-        let _ = self.cmd("-interpreter-exec console \"monitor halt\"");
+        self.halt()?;
+        // A temporary hardware breakpoint is deleted on hit, leaving $pc at
+        // the address. Re-arming it there would fire again before the target
+        // executes anything, so step past the address first.
+        if self.evaluate("$pc")?.as_u64()? == addr {
+            self.advance_to_stop("-exec-step-instruction")?;
+        }
         let mut c = String::from("-break-insert -h -t");
         if let Some(cond) = cond {
             c.push_str(&format!(" -c \"{}\"", escape(cond)));
@@ -206,13 +212,17 @@ impl Gdb {
     }
 
     fn continue_to_stop(&mut self) -> Result<Record> {
-        self.send("-exec-continue")?;
+        self.advance_to_stop("-exec-continue")
+    }
+
+    fn advance_to_stop(&mut self, command: &str) -> Result<Record> {
+        self.send(command)?;
         loop {
             let line = self.line()?;
             if line.starts_with("^error") {
                 let r = parse(&line);
                 return Err(ElabError::Machine(
-                    r.get("msg").unwrap_or("continue failed").to_string(),
+                    r.get("msg").unwrap_or("command failed").to_string(),
                 ));
             }
             if line.starts_with("*stopped") {
@@ -224,7 +234,7 @@ impl Gdb {
 
     /// One-shot write watch. Do not mistake an unrelated stop for a hit.
     pub fn watch(&mut self, expr: &str) -> Result<WatchHit> {
-        self.cmd("-interpreter-exec console \"monitor halt\"")?;
+        self.halt()?;
         let created = self.cmd(&format!("-break-watch \"{}\"", escape(expr)))?;
         let number = nested(created.get("wpt"), "number")
             .ok_or_else(|| ElabError::Machine(format!("no watchpoint number: {}", created.raw)))?;
