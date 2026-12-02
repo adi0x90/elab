@@ -4,6 +4,8 @@
 
 Use it to repeat a debugging procedure, compare baseline and modified behavior, or collect memory snapshots alongside serial output. The optional probe-rs backend supports a smaller set of operations.
 
+**[Read the full documentation](https://adi0x90.github.io/elab/)** for installation, hardware setup, examples, and the CLI/operation reference.
+
 ## Install
 
 You need Rust and Cargo to build the tool. Hardware experiments also need a compatible GDB executable, a running debug server such as OpenOCD, and access to the target's debug interface or serial port.
