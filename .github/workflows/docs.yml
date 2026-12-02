@@ -1,0 +1,88 @@
+name: Docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "README.md"
+      - "DESIGN.md"
+      - "book.toml"
+      - "Cargo.toml"
+      - ".github/workflows/docs.yml"
+      - "crates/**"
+      - "devices/**"
+      - "experiments/**"
+  pull_request:
+    paths:
+      - "docs/**"
+      - "README.md"
+      - "DESIGN.md"
+      - "book.toml"
+      - "Cargo.toml"
+      - ".github/workflows/docs.yml"
+      - "crates/**"
+      - "devices/**"
+      - "experiments/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  MDBOOK_VERSION: "0.5.4"
+  # mdbook-v0.5.4-x86_64-unknown-linux-gnu.tar.gz
+  MDBOOK_SHA256: "3f28de05dafca9d0f2eab99c662116b0e37b89b1d96a08f8f430b9eeae958cd7"
+
+jobs:
+  build:
+    name: Build book
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Install mdBook
+        env:
+          MDBOOK_TARBALL: mdbook-v0.5.4-x86_64-unknown-linux-gnu.tar.gz
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location \
+            --output "$RUNNER_TEMP/$MDBOOK_TARBALL" \
+            "https://github.com/rust-lang/mdBook/releases/download/v$MDBOOK_VERSION/$MDBOOK_TARBALL"
+          echo "$MDBOOK_SHA256  $RUNNER_TEMP/$MDBOOK_TARBALL" | sha256sum --check --strict
+          tar --extract --gzip --file "$RUNNER_TEMP/$MDBOOK_TARBALL" --directory "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/mdbook" --version
+
+      - name: Build book
+        run: mdbook build
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: book
+
+  deploy:
+    name: Deploy book
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

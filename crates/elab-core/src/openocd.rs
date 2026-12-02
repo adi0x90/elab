@@ -2,9 +2,7 @@
 //!
 //! Verifies an OpenOCD is listening before a run, starts one when the spec
 //! asks (`start: true`, locally or over ssh), tunnels remote ports, and stops
-//! only the instance elab itself spawned. Also detects what holds a serial
-//! device open (picocom, minicom, ...) with a clear error instead of a
-//! cryptic "permission denied" or "device busy" from openocd.
+//! only the instance elab itself spawned.
 
 use crate::spec::OpenOcdSpec;
 use crate::{ElabError, Result};

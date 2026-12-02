@@ -177,7 +177,7 @@ elab run experiments/ram-compare.yaml --set address=0x20000000 --set value=1
 
 Replace that illustrative address with a known writable SRAM location on your
 own target and configure the ELF, connection, and image checks first. The
-[complete example](experiments/ram-compare.yaml) holds the CPU halted through
+[complete example](https://github.com/adi0x90/elab/blob/main/experiments/ram-compare.yaml) holds the CPU halted through
 baseline, same-value store, mutation, and recovery. It resumes only after
 restoration. Choose a mutation value different from the baseline; otherwise the
 `not_equal` comparison correctly fails. This example tests memory access and
@@ -263,7 +263,6 @@ When `transport.openocd` is configured, `elab` handles the debug server for you:
 
 - **Detects an existing instance** by listening on the configured `gdb_port`/`telnet_port`.
 - **Starts OpenOCD locally or over SSH** (via `host`/`user`) if `start: true` and no instance is running.
-- **Detects port holders**: identifies processes (like `picocom` or `minicom`) holding the UART device, preventing cryptic `permission denied` or `device busy` errors.
 - **Raw flash access**: supports the `flash_read` operation using OpenOCD's `flash read_bank` via telnet, allowing flash dumps even when the CPU is halted with the cache off.
 
 Writes support `f32`, `f64`, `i8`, `u8`, `u32`, and `i32`. The profile's `endian` setting controls byte order. Use values within the selected type's range; integer conversions currently narrow or saturate rather than rejecting every out-of-range value.
@@ -353,8 +352,8 @@ If you use `elab` in your work, please cite it:
 }
 ```
 
-The repository includes a [CITATION.cff](CITATION.cff); GitHub renders a **Cite this repository** button from it. The archived release has DOI [10.5281/zenodo.24107059](https://doi.org/10.5281/zenodo.24107059).
+The repository includes a [CITATION.cff](https://github.com/adi0x90/elab/blob/main/CITATION.cff); GitHub renders a **Cite this repository** button from it. The archived release has DOI [10.5281/zenodo.24107059](https://doi.org/10.5281/zenodo.24107059).
 
 ## License
 
-[MIT](LICENSE).
+[MIT](https://github.com/adi0x90/elab/blob/main/LICENSE).

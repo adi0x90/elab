@@ -1,0 +1,14 @@
+[book]
+title = "elab"
+authors = ["Aditya Gupta"]
+description = "Phased YAML experiments against embedded targets through GDB/MI and UART."
+language = "en"
+src = "docs"
+
+[build]
+build-dir = "book"
+create-missing = false
+
+[output.html]
+site-url = "/elab/"
+git-repository-url = "https://github.com/adi0x90/elab"

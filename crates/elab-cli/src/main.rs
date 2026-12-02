@@ -65,8 +65,7 @@ TRANSPORT
                       gdb_port: 3333, telnet_port: 4444, start: true|false }
                  # start: true -> elab launches OpenOCD (locally or over ssh
                  # to host) and tunnels the ports; it detects an existing
-                 # OpenOCD on the port and reuses it. Errors clearly if a
-                 # serial tool (picocom, minicom) holds the UART device.
+                 # OpenOCD on the port and reuses it.
 
 COMMANDS
 
@@ -133,7 +132,7 @@ enum Cmd {
     },
     /// Validate an experiment + profile without touching hardware.
     #[command(
-        long_about = "Load the experiment spec and its device profile, resolve ELF paths and hashes, and report errors. No target is opened.\n\nUseful before hardware is connected, and for iterating on YAML/TOML syntax without a board."
+        long_about = "Load the experiment spec and its device profile, resolve parameters and ELF paths, and check that a referenced ELF exists. No target is opened, and no image, live-code, or model hashes are computed.\n\nUseful before hardware is connected, and for iterating on YAML/TOML syntax without a board."
     )]
     Check {
         /// Override a declared typed parameter (repeatable).
