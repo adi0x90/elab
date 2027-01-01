@@ -4,8 +4,12 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
+homepage = "https://adi0x90.github.io/elab/"
+documentation = "https://adi0x90.github.io/elab/"
 readme = "../../README.md"
 description = "Phased experiments against embedded targets: GDB/MI, probe-rs, serial, and JSONL evidence."
+keywords = ["embedded", "gdb", "debugging", "openocd", "uart"]
+categories = ["embedded", "hardware-support", "development-tools"]
 
 [[bin]]
 name = "elab"
