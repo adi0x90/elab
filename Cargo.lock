@@ -437,7 +437,7 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 
 [[package]]
 name = "elab"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "clap",
  "elab-core",
@@ -450,7 +450,7 @@ dependencies = [
 
 [[package]]
 name = "elab-core"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "hex",
  "object 0.36.7",
@@ -464,7 +464,7 @@ dependencies = [
 
 [[package]]
 name = "elab-gdb"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "elab-core",
  "hex",
@@ -473,7 +473,7 @@ dependencies = [
 
 [[package]]
 name = "elab-probe"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "elab-core",
  "probe-rs",
@@ -481,7 +481,7 @@ dependencies = [
 
 [[package]]
 name = "elab-serial"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "elab-core",
  "serialport",

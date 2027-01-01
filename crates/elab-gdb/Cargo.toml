@@ -8,6 +8,6 @@ readme = "../../README.md"
 description = "GDB/MI transport for elab."
 
 [dependencies]
-elab-core = { path = "../elab-core", version = "0.1.0" }
+elab-core = { path = "../elab-core", version = "0.1.2" }
 regex.workspace = true
 hex.workspace = true

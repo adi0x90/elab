@@ -8,5 +8,5 @@ readme = "../../README.md"
 description = "Serial transport and witness matching for elab."
 
 [dependencies]
-elab-core = { path = "../elab-core", version = "0.1.0" }
+elab-core = { path = "../elab-core", version = "0.1.2" }
 serialport = { workspace = true }
